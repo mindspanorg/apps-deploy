@@ -42,6 +42,9 @@ DEFAULT_API_URL = "https://mindspan-apps-api-hiipmf5dta-uc.a.run.app"
 OAUTH_CONFIG_URL = "https://apps.at.mindspan.org/oauth-client.json"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+DATA_RULE = ("Research data is allowed if it can be shared with everyone on the Mindspan intranet. "
+             "Keep personal, financial, and regulated data out of apps. Never include API keys or other secrets.")
+DATA_RULE_PROMPT = "Does this app follow the data rule? If yes, retry with --accept-data-rule."
 USER_ACTION = {"AUTH_REQUIRED", "AUTH_STORE_LOCKED", "CONFIRMATION_REQUIRED",
                "CONFIG_REQUIRED", "DATA_RULE_REQUIRED", "LINK_CONFIRMATION_REQUIRED"}
 MAX_FILES = 20_000
@@ -784,8 +787,7 @@ def deploys_wait(args):
 
 def deploy(args):
     if not args.accept_data_rule:
-        fail("DATA_RULE_REQUIRED", "Apps may not hold personal, research, financial, or regulated data.",
-             ask_user="Does this app follow the no-sensitive-data rule? Retry with --accept-data-rule if yes.")
+        fail("DATA_RULE_REQUIRED", DATA_RULE, ask_user=DATA_RULE_PROMPT)
     name = args.name or Path(args.path).name
     if not name:
         fail("NAME_INVALID", "Provide an app name with --name.")
@@ -870,8 +872,7 @@ def github_deploy(args):
 
 def reserve(args):
     if not args.accept_data_rule:
-        fail("DATA_RULE_REQUIRED", "Apps may not hold personal, research, financial, or regulated data.",
-             ask_user="Does this app follow the no-sensitive-data rule? Retry with --accept-data-rule if yes.")
+        fail("DATA_RULE_REQUIRED", DATA_RULE, ask_user=DATA_RULE_PROMPT)
     emit(api_request("POST", name_path(args.name) + "/reserve",
                      {"description": args.description or "", "accept_data_rule": True}))
 
